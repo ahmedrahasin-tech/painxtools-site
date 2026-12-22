@@ -97,6 +97,7 @@ const DASH_HTML = HTML_PAGE + `<div class="bar"><a href="/" style="text-decorati
 <button id="t2" onclick="tab(2)">LOGS</button>
 <button id="t3" onclick="tab(3)">EMAIL (PREMIUM)</button>
 <button id="t4" onclick="tab(4)">DOWNLOADS (UPDATE)</button>
+<button id="t5" onclick="tab(5)">NOTIFY EMAILS</button>
 </div>
 <style>.astats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:0 0 4px}.astat{background:rgba(255,255,255,.05);border:1px solid rgba(0,180,255,.25);border-radius:12px;padding:12px 8px;text-align:center;backdrop-filter:blur(10px);transition:.25s}.astat:hover{transform:translateY(-2px);border-color:rgba(0,180,255,.55)}.astat b{display:block;color:#7de8ff;font-size:22px;font-weight:900}.astat span{color:#8a92a3;font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase}.astat.warn b{color:#ffc44d}.astat.bad b{color:#e25a5a}.astat.grn b{color:#5adc78}</style><div id="flash" class="flash"></div>
 
@@ -168,6 +169,14 @@ const DASH_HTML = HTML_PAGE + `<div class="bar"><a href="/" style="text-decorati
 <div class="card" style="margin-top:14px"><h3>PENDING VERIFICATION / RESET CODES</h3><div id="pend"></div></div>
 </div>
 
+<div id="p5" style="display:none">
+<div class="card"><h3>NOTIFY EMAILS — PLAN WAITLIST</h3>
+<div class="row"><label>Plan:</label><select id="nfplan" onchange="nfFilter()" style="width:150px"><option value="">All plans</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option><option value="lifetime">Lifetime</option></select>
+<a class="act" id="nfcsv" href="/admin/notify/export?format=csv" download style="text-decoration:none;padding:6px 12px;font-size:12px">⬇ EXPORT CSV</a>
+<a class="act" id="nfjson" href="/admin/notify/export?format=json" download style="text-decoration:none;padding:6px 12px;font-size:12px">⬇ EXPORT JSON</a>
+<span id="nfcount" class="mut" style="font-size:11px;margin-left:auto"></span></div>
+<div id="notifylist" class="mut">loading…</div></div>
+</div>
 <div id="p4" style="display:none">
 <div class="card"><h3>UPLOAD / UPDATE TOOLS (exe / rar / zip — max 20MB each)</h3>
 <form method="POST" action="/admin/upload" enctype="multipart/form-data">
@@ -185,7 +194,7 @@ const DASH_HTML = HTML_PAGE + `<div class="bar"><a href="/" style="text-decorati
 </div>
 <script>
 let mode=0;
-function tab(n){mode=n;for(let i=0;i<5;i++){document.getElementById('p'+i).style.display=i==n?'block':'none';document.getElementById('t'+i).className=i==n?'on':'';}load();}
+function tab(n){mode=n;for(let i=0;i<6;i++){document.getElementById('p'+i).style.display=i==n?'block':'none';document.getElementById('t'+i).className=i==n?'on':'';}load();if(n===5)loadNotify();}
 function flash(ok,msg){const f=document.getElementById('flash');f.className='flash '+(ok?'ok':'bad');f.textContent=msg;setTimeout(()=>{f.className='flash';},3500);}
 (function(){
  function barRow(label,val,mx,color){label=esc(label);var pct=Math.max(3,Math.round(val/mx*100));return '<div style="display:flex;align-items:center;gap:10px;margin:4px 0"><span style="min-width:150px;font-size:11px;color:#c8cdd8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+label+'</span><div style="flex:1;height:14px;background:rgba(255,255,255,.05);border-radius:8px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+(color||'linear-gradient(90deg,#aa8cff,#7c4dff)')+'"></div></div><b style="min-width:40px;text-align:right;font-size:11px;color:#7de8ff">'+val+'</b></div>';}
@@ -242,6 +251,17 @@ async function load(){
   j.logs.map(l=>'<tr><td class="mut">'+esc(l.ts)+'</td><td class="'+(esc(l.event).includes('OK')||esc(l.event).includes('CREATE')||esc(l.event).includes('SENT')?'ok':'bad')+'">'+esc(l.event)+'</td><td>'+esc(l.detail)+'</td><td class="mut">'+(esc(l.ip)||'-')+'</td></tr>').join('')+'</table>';
  document.getElementById('pend').innerHTML = j.pending ? ('<table><tr><th>EMAIL</th><th>PURPOSE</th><th>CODE</th><th>EXPIRES</th><th>TRY</th><th></th></tr>'+
   j.pending.map(p=>'<tr><td>'+esc(p.email)+'</td><td class="mut">'+esc(p.purpose)+'</td><td class="k">'+esc(p.code)+'</td><td class="mut">'+(esc(p.expires_at)||'')+'</td><td>'+(p.attempts||0)+'</td><td>'+rowBtn('DELETE','red','delPend('+p.id+')')+'</td></tr>').join('')+'</table>') : '<span class="mut">no pending codes — D1 migration needed? (schema.sql v3)</span>';
+}
+function nfFilter(){var p=document.getElementById('nfplan').value;var pq=p?('plan='+encodeURIComponent(p)):'';document.getElementById('nfcsv').href='/admin/notify/export?format=csv'+(pq?'&'+pq:'');document.getElementById('nfjson').href='/admin/notify/export?format=json'+(pq?'&'+pq:'');loadNotify();}
+async function loadNotify(){
+ const el=document.getElementById('nfplan');if(!el)return;const plan=el.value||'';
+ const r=await fetch('/admin/notify'+(plan?'?plan='+encodeURIComponent(plan):''));if(r.status===401){location.reload();return;}
+ const j=await r.json();const box=document.getElementById('notifylist');
+ if(!j.ok){box.innerHTML='<span class="bad">failed: '+esc(j.msg||j.err||'error')+'</span>';return;}
+ const rows=j.rows||[];const c=j.counts||{};
+ document.getElementById('nfcount').textContent=rows.length+' shown • weekly '+(c.weekly||0)+' • monthly '+(c.monthly||0)+' • lifetime '+(c.lifetime||0)+' • total '+(j.total||0);
+ box.innerHTML='<table><tr><th>EMAIL</th><th>DISCORD</th><th>PLAN</th><th>IP</th><th>CREATED</th><th>UPDATED</th></tr>'+
+ (rows.length?rows.map(x=>'<tr><td class="k">'+esc(x.email)+'</td><td>'+(esc(x.discord)||'-')+'</td><td>'+esc(x.plan)+'</td><td class="mut">'+(esc(x.ip)||'-')+'</td><td class="mut">'+esc(x.created_at)+'</td><td class="mut">'+(esc(x.updated_at)||'-')+'</td></tr>').join(''):'<tr><td colspan="6" class="mut">no notify emails yet</td></tr>')+'</table>';
 }
 function delPend(id){post('/admin/pending/delete',{id:id});}
 async function mailTest(){const r=await fetch('/admin/mail/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:document.getElementById('mtest').value})});const j=await r.json();flash(j.ok,j.msg);}
@@ -9348,7 +9368,7 @@ async function handle(request, env) {
     // ---------- admin dashboard ----------
     if (path === "/admin") return Response.redirect(new URL("/pain-admin", url).toString(), 302);
     if (path === "/pain-admin") return new Response(authed ? DASH_HTML + HEAL_PANEL + BRIDGE_PANEL : LOGIN_HTML, { headers: { "Content-Type": "text/html", "Cache-Control": "no-store" } });
-    const ADMIN_GET = ["/admin/data", "/admin/files", "/admin/releases", "/admin/stats", "/admin/heal", "/admin/discord/config"];
+    const ADMIN_GET = ["/admin/data", "/admin/files", "/admin/releases", "/admin/stats", "/admin/heal", "/admin/discord/config", "/admin/notify", "/admin/notify/export"];
     if (path.indexOf("/admin/") === 0 && ADMIN_GET.indexOf(path) < 0 && request.method !== "POST") return json({ ok: false, msg: "use POST for this admin action" }, 405);
 
     // ---------- public user portal (register / login / forgot) ----------
@@ -9818,6 +9838,42 @@ async function handle(request, env) {
           await log(DB, "RELEASE NOTES", ver + " generated", ip);
           return json({ ok: true, notes: (ans.content || "").slice(0, 1200) });
         } catch (e) { return json({ ok: false, msg: "AI error: " + String(e && e.message).slice(0, 60) }); }
+      }
+      if (path === "/admin/notify" && request.method === "GET") {
+        try {
+          const plan = String(url.searchParams.get("plan") || "").toLowerCase();
+          let rows = [];
+          try {
+            rows = (await DB.prepare("SELECT id, email, discord, plan, ip, created_at, updated_at FROM notify_emails" + (plan ? " WHERE plan=?" : "") + " ORDER BY id DESC LIMIT 5000").bind(...(plan ? [plan] : [])).all()).results || [];
+          } catch (e) { rows = []; }
+          const counts = { weekly: 0, monthly: 0, lifetime: 0 };
+          try { for (const r of ((await DB.prepare("SELECT plan, COUNT(*) AS n FROM notify_emails GROUP BY plan").all()).results || [])) counts[r.plan] = r.n; } catch (e) { }
+          const total = Object.values(counts).reduce((a, b) => a + b, 0);
+          return json({ ok: true, rows: rows, counts: counts, total: total });
+        } catch (e) { return json({ ok: false, msg: errMsg(e) }); }
+      }
+      if (path === "/admin/notify/export" && request.method === "GET") {
+        try {
+          const plan = String(url.searchParams.get("plan") || "").toLowerCase();
+          const format = String(url.searchParams.get("format") || "csv").toLowerCase();
+          let rows = [];
+          try {
+            rows = (await DB.prepare("SELECT id, email, discord, plan, ip, created_at, updated_at FROM notify_emails" + (plan ? " WHERE plan=?" : "") + " ORDER BY id DESC LIMIT 50000").bind(...(plan ? [plan] : [])).all()).results || [];
+          } catch (e) { rows = []; }
+          const stamp = new Date().toISOString().slice(0, 10);
+          if (format === "json") {
+            return new Response(JSON.stringify(rows, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Content-Disposition": 'attachment; filename="notify_emails_' + stamp + '.json"', "Cache-Control": "no-store" } });
+          }
+          const csvCell = (v) => {
+            let s = v == null ? "" : String(v);
+            if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+            if (/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+            return s;
+          };
+          const lines = [["id", "email", "discord", "plan", "ip", "created_at", "updated_at"].join(",")];
+          for (const r of rows) lines.push([r.id, r.email, r.discord, r.plan, r.ip, r.created_at, r.updated_at].map(csvCell).join(","));
+          return new Response("\ufeff" + lines.join("\r\n") + "\r\n", { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="notify_emails_' + stamp + '.csv"', "Cache-Control": "no-store" } });
+        } catch (e) { return json({ ok: false, msg: errMsg(e) }); }
       }
       if (path === "/admin/data" && request.method === "GET") {
         const keys = (await DB.prepare("SELECT * FROM keys ORDER BY id DESC").all()).results || [];

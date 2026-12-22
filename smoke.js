@@ -57,6 +57,7 @@ const API = [
 let pass = 0;
 let fail = 0;
 let warn = 0;
+const failures = [];
 
 function short(body, n = 110) {
   const s = String(body || "").replace(/\s+/g, " ").trim();
@@ -80,7 +81,10 @@ function result(kind, name, detail) {
   console.log(`  [${tag}] ${name}${detail ? " — " + detail : ""}`);
   if (kind === "PASS") pass++;
   else if (kind === "WARN") warn++;
-  else fail++;
+  else {
+    fail++;
+    failures.push(`${name}${detail ? " — " + detail : ""}`);
+  }
 }
 
 async function checkTarget(label, base, isExplicit) {
@@ -176,7 +180,9 @@ async function checkTarget(label, base, isExplicit) {
   if (runLocal) await checkTarget("LOCAL", LOCAL_URL, explicitLocal);
   console.log(`\nSummary: ${pass} passed, ${fail} failed${warn ? `, ${warn} warning(s)` : ""}`);
   if (fail > 0) {
-    console.log("RESULT: FAILED — see [FAIL] lines above.");
+    console.log("\nFAILED CHECKS:");
+    for (const f of failures) console.log("  [X] " + f);
+    console.log(`RESULT: FAILED — ${fail} check(s) failed.`);
     process.exit(1);
   }
   console.log("RESULT: OK");

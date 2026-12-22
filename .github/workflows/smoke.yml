@@ -1,0 +1,51 @@
+name: Live smoke test
+
+# Runs every day at 04:00 UTC (10:00 Bangladesh time) and can be started by hand.
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run live smoke test
+        id: smoke
+        shell: bash
+        run: |
+          set -o pipefail
+          node smoke.js --live | tee smoke.log
+
+      - name: Write job summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            if grep -q "RESULT: OK" smoke.log 2>/dev/null; then
+              echo "## Smoke test: OK"
+            else
+              echo "## Smoke test: FAILED"
+            fi
+            echo ""
+            echo '```'
+            tail -n 60 smoke.log 2>/dev/null || echo "no output captured"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-log
+          path: smoke.log
+          if-no-files-found: ignore

@@ -100,3 +100,13 @@ Git Bash-এ:
     node smoke.js          # লাইভ + লোকাল
     node smoke.js --live   # শুধু লাইভ
     node smoke.js --local  # শুধু লোকাল
+
+### রোজ চালানো (automatic)
+
+**GitHub Actions:** রিপো GitHub-এ push করলে `.github/workflows/smoke.yml` রোজ ০৪:০০ UTC (বাংলাদেশ সময় সকাল ১০টা)-এ `node smoke.js --live` চালায়, আর Actions ট্যাব → Live smoke test → Run workflow দিয়ে হাতেও চালানো যায়। ফেইল করলে job লাল হয় আর job summary-তে FAILED CHECKS তালিকা দেখা যায়।
+
+**Windows Task Scheduler:**
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-smoke-task.ps1
+
+এটি `PainAuthSmokeTest` নামে রোজ সকাল ১০টার একটি টাস্ক বসায় (সময় বদলাতে `-Time "09:30"`)। আউটপুট যায় `logs\smoke-last.txt` আর `logs\smoke-YYYY-MM-DD.log`-এ। এখনই চালাতে: `schtasks /run /tn PainAuthSmokeTest`। মুছতে: `schtasks /delete /tn PainAuthSmokeTest /f`।

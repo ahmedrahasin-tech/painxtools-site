@@ -1,0 +1,18 @@
+# PAIN AUTH SERVER — redeploy config (recovered from live worker 16 Dec 2026)
+# Redeploy: wrangler deploy  (secrets dashboard-e set thakle persist thake)
+name = "pain-auth"
+main = "worker.js"
+compatibility_date = "2026-11-11"   # portable wrangler 4.158 supports up to this date
+account_id = "7da4d0f003bcb15ee702dd55959e7c2b"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pain-auth"
+database_id = "942022cc-1876-41be-a5fa-1125435bfa68"
+
+[[kv_namespaces]]
+binding = "FILES"
+id = "5006a69912124afbbe976c20610d5fd4"
+
+[triggers]
+crons = ["0 3 * * *"]   # roj raat 3-tay D1 auto-backup -> KV (bk:<date>, 7-day retention)

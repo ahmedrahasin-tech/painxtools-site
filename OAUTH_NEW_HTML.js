@@ -1,0 +1,1 @@
+<div class="cred">NEW ACCOUNT CREATED (15-day free trial)<br><span class="k">__UNAME__</span><br>Password: <span class="k">__UPASS__</span><br><span style="font-size:11px;color:#8a93a8">Save it — same password works in the tool!</span></div>

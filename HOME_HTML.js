@@ -725,6 +725,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{o
 
 /* v30-redesign-end */
 
+
 /* v31-redesign-start */
 /* ============ v31 — obsidian premium SaaS / cyber-tech ============ */
 :root{
@@ -1052,6 +1053,10 @@ input:focus,textarea:focus,select:focus{border-color:rgba(34,211,238,.55)!import
  .hero .chips{gap:6px!important}
  .hero .chip{font-size:10.5px!important;padding:7px 9px!important}
 }
+
+/* v31.1 fix: hide old sidebar brand text that leaked over the top bar */
+.side{overflow:hidden!important}
+.side .slogo .snw{display:none!important}
 
 /* v31-redesign-end */
 </style>

@@ -81,3 +81,22 @@ Git Bash-এ:
 1. `wrangler login` (একবার)
 2. `painxtools-site/` ফোল্ডারে: `wrangler deploy`
 3. চেক: https://painxtools.dpdns.org
+
+## D1 স্কিমা সিঙ্ক (local ↔ live)
+
+`worker.js` আর লাইভ D1-এর কলাম না মিললে রুট ৫০০ খেতে পারে (আগে `keys.created` vs `created_at` থেকেই হয়েছে)। ডিপ্লয়ের আগে/পরে মিলিয়ে নিন:
+
+    cd painxtools-site
+    node schema-sync.js                 # শুধু তুলনা (কিছু বদলায় না)
+    node schema-sync.js --dry-run       # লাইভে কোন SQL চালানো হবে দেখায়
+    node schema-sync.js --apply         # নিরাপদ যোগ (টেবিল/কলাম/ইনডেক্স) লাইভে
+    node schema-sync.js --apply-local   # একই যোগ লোকালে
+
+- শুধু যোগ করে (CREATE TABLE / ADD COLUMN / CREATE INDEX); কিছু delete/rename করে না।
+- `created` vs `created_at`-এর মতো সন্দেহজনক rename আর NOT NULL/DEFAULT-এর পার্থক্য নিজে থেকে বদলায় না — ম্যানুয়ালি ঠিক করতে হয়, স্ক্রিপ্ট সেগুলো দেখায়।
+
+## স্মোক টেস্ট
+
+    node smoke.js          # লাইভ + লোকাল
+    node smoke.js --live   # শুধু লাইভ
+    node smoke.js --local  # শুধু লোকাল

@@ -1085,6 +1085,36 @@ function toastMsg(t){var d=document.createElement('div');d.style.cssText='positi
  <div class="glass card rv" style="padding:36px 28px 28px;border-color:rgba(0,180,255,.6)"><span class="ic"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 6.4L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.6-.6z"/></svg></span><h3>WEEKLY</h3><p class="price" style="color:#5ac8ff"><small>Notify me when available</small></p><p class="bdt">&#8776; &#2546;200&#8211;350 / week</p><ul class="pfeat"><li>Full tool access — 7 days</li><li>Auto cloud updates</li><li>HWID lock protection</li></ul><form class="notify-form" data-plan="weekly" style="margin-top:14px;display:flex;flex-direction:column;gap:8px"><input type="email" placeholder="Email address" required style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:11px 14px;font-size:12.5px;outline:none;font-family:inherit"><input type="text" placeholder="Discord username (optional)" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:11px 14px;font-size:12.5px;outline:none;font-family:inherit"><button type="submit" class="dbtn" style="background:linear-gradient(135deg,#38b6ff,#5ac8ff);color:#0d0d13;font-weight:900;padding:13px 28px;border-radius:12px;border:none;cursor:pointer;letter-spacing:.5px;transition:.3s">NOTIFY ME</button></form></div>
  <div class="glass card rv plan-hl" style="padding:46px 28px 28px"><span class="pbadge2">BEST VALUE</span><span class="ic"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7z"/><path d="M5 20h14"/></svg></span><h3>MONTHLY</h3><p class="price" style="color:#5adc78"><small>Notify me when available</small></p><p class="bdt">&#8776; &#2546;500&#8211;900 / month</p><ul class="pfeat"><li>Full access — 30 days</li><li>24/7 priority support</li><li>Instant update delivery</li><li>Instant HWID reset</li></ul><form class="notify-form" data-plan="monthly" style="margin-top:14px;display:flex;flex-direction:column;gap:8px"><input type="email" placeholder="Email address" required style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:11px 14px;font-size:12.5px;outline:none;font-family:inherit"><input type="text" placeholder="Discord username (optional)" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:11px 14px;font-size:12.5px;outline:none;font-family:inherit"><button type="submit" class="dbtn" style="background:linear-gradient(135deg,#5adc78,#3bd16f);color:#0d0d13;font-weight:900;padding:13px 28px;border-radius:12px;border:none;cursor:pointer;letter-spacing:.5px;transition:.3s">NOTIFY ME</button></form></div>
  <div class="glass card rv" style="padding:46px 28px 28px;border:1px dashed rgba(0,180,255,.5)"><span class="pbadge2" style="background:linear-gradient(135deg,#38b6ff,#00e5ff)">UPCOMING</span><span class="ic"><svg class="si" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6m0 0 3-3m-3 3-3-3"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M4 12h16"/></svg></span><h3>LIFETIME</h3><p class="price" style="color:#7de8ff"><small>Notify me when available</small></p><p class="bdt">&#8776; &#2546;2,500&#8211;4,000 one-time</p><ul class="pfeat"><li>Everything in Monthly — forever</li><li>All future tools included</li><li>VIP support channel</li><li>Founder badge in Discord</li></ul><form class="notify-form" data-plan="lifetime" style="margin-top:14px;display:flex;flex-direction:column;gap:8px"><input type="email" placeholder="Email address" required style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:11px 14px;font-size:12.5px;outline:none;font-family:inherit"><input type="text" placeholder="Discord username (optional)" style="background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:10px;color:#fff;padding:11px 14px;font-size:12.5px;outline:none;font-family:inherit"><button type="submit" class="dbtn" style="background:linear-gradient(135deg,#38b6ff,#00e5ff);color:#0d0d13;font-weight:900;padding:13px 28px;border-radius:12px;border:none;cursor:pointer;letter-spacing:.5px;transition:.3s">NOTIFY ME</button></form></div>
+<script>
+(function(){
+ var forms=document.querySelectorAll('.notify-form');
+ if(!forms.length)return;
+ forms.forEach(function(f){
+  var btn=f.querySelector('button[type="submit"]');
+  var note=document.createElement('div');
+  note.style.cssText='display:none;margin-top:4px;font-size:11.5px;line-height:1.5;text-align:center;font-weight:700';
+  f.appendChild(note);
+  function say(msg,good){note.textContent=msg;note.style.display=msg?'block':'none';note.style.color=good?'#5adc78':'#ff8a8a';}
+  f.addEventListener('submit',function(ev){
+   ev.preventDefault();
+   var email=((f.querySelector('input[type="email"]')||{}).value||'').trim();
+   var dc=((f.querySelector('input[type="text"]')||{}).value||'').trim();
+   var at=email.indexOf('@'),dot=email.lastIndexOf('.');
+   if(at<1||dot<at+2||dot>=email.length-1){say('Please enter a valid email address.',false);return;}
+   var label=btn?btn.innerHTML:'NOTIFY ME';
+   if(btn){btn.disabled=true;btn.textContent='SAVING...';}
+   say('',true);
+   fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email,discord:dc,plan:f.getAttribute('data-plan')||'monthly'})})
+    .then(function(r){return r.json();})
+    .then(function(j){
+     if(j&&j.ok){say('✓ '+j.msg,true);if(btn)btn.textContent='NOTIFIED';f.reset();}
+     else{say((j&&j.msg)||'Something went wrong — try again.',false);if(btn){btn.disabled=false;btn.innerHTML=label;}}
+    })
+    .catch(function(){say('Network error — try again.',false);if(btn){btn.disabled=false;btn.innerHTML=label;}});
+  });
+ });
+})();
+</script>
 </div>
 <div class="appwrap rv"><div class="apptag">APP PREVIEW — REAL UI · v3.2.0</div><div class="appwin"><div class="awbar"><span class="awd" style="background:#ff5f57"></span><span class="awd" style="background:#febc2e"></span><span class="awd" style="background:#28c840"></span><span class="awtitle">NEW_DUMPER_PRO.exe</span><span class="awver">v3.2.0</span><span class="awstat"><span class="awdot"></span>HWID: LOCKED &middot; ONLINE</span></div><div class="awtabs" role="tablist"><span class="awt on" role="tab" data-tab="dump" aria-selected="true">DUMP</span><span class="awt" role="tab" data-tab="aob" aria-selected="false">AOB SCAN</span><span class="awt" role="tab" data-tab="offsets" aria-selected="false">OFFSETS</span><span class="awt" role="tab" data-tab="settings" aria-selected="false">SETTINGS</span></div><div class="awbody"><div class="awrow awhead"><span>OFFSET</span><span>NAME</span><span>ADDR</span></div><div class="awlist" id="awlist-dump"><div class="awrow" style="animation-delay:0s"><span>0x01</span><span>libil2cpp.so base</span><span class="ok2">7B4D1000</span></div><div class="awrow" style="animation-delay:.7s"><span>0x02</span><span>global-metadata</span><span class="ok2">41,382 img</span></div><div class="awrow" style="animation-delay:1.4s"><span>0x03</span><span>player-health ptr</span><span class="ok2">0x2F1A</span></div><div class="awrow" style="animation-delay:2.1s"><span>0x04</span><span>weapon-offset grp</span><span class="ok2">0x91C4</span></div><div class="awrow" style="animation-delay:2.8s"><span>0x05</span><span>DummyDLL.dll</span><span class="ok2">SAVED</span></div></div><div class="awlist" id="awlist-aob" style="display:none"><div class="awrow" style="animation-delay:0s"><span>0x100</span><span>Player::Update</span><span class="ok2">48 89 5C 24 08 57 48 83 EC 20</span></div><div class="awrow" style="animation-delay:.7s"><span>0x101</span><span>Weapon::Shoot</span><span class="ok2">48 8B 05 ?? ?? ?? ?? 48 85 C0</span></div><div class="awrow" style="animation-delay:1.4s"><span>0x102</span><span>Health::TakeDamage</span><span class="ok2">44 8B 41 10 48 8B 01 41 83 F8</span></div><div class="awrow" style="animation-delay:2.1s"><span>0x103</span><span>Inventory::AddItem</span><span class="ok2">48 8B 05 ?? ?? ?? ?? 48 85 C0 74</span></div><div class="awrow" style="animation-delay:2.8s"><span>0x104</span><span>AOB: godmode pattern</span><span class="ok2">0F 84 ?? ?? ?? ?? 48 8B 05</span></div></div><div class="awlist" id="awlist-offsets" style="display:none"><div class="awrow" style="animation-delay:0s"><span>0x200</span><span>g_World</span><span class="ok2">0x7B4D1000</span></div><div class="awrow" style="animation-delay:.7s"><span>0x201</span><span>g_GameManager</span><span class="ok2">0x7B4D1010</span></div><div class="awrow" style="animation-delay:1.4s"><span>0x202</span><span>PlayerController</span><span class="ok2">0x7B4D1028</span></div><div class="awrow" style="animation-delay:2.1s"><span>0x203</span><span>NetworkManager</span><span class="ok2">0x7B4D1040</span></div><div class="awrow" style="animation-delay:2.8s"><span>0x204</span><span>AntiCheatBase</span><span class="ok2">0x7B4D1058</span></div></div><div class="awlist" id="awlist-settings" style="display:none"><div class="awrow" style="animation-delay:0s"><span>0x300</span><span>autoDump</span><span class="ok2">ENABLED</span></div><div class="awrow" style="animation-delay:.7s"><span>0x301</span><span>aobScanDepth</span><span class="ok2">4 (DEEP)</span></div><div class="awrow" style="animation-delay:1.4s"><span>0x302</span><span>hwidLock</span><span class="ok2">ENABLED</span></div><div class="awrow" style="animation-delay:2.1s"><span>0x303</span><span>cloudAuth</span><span class="ok2">ENABLED</span></div><div class="awrow" style="animation-delay:2.8s"><span>0x304</span><span>crackDetection</span><span class="ok2">ENABLED</span></div></div><div class="awfoot"><span class="dot"></span> HWID: LOCKED &middot; TARGET: FREEFIRE.EXE &middot; STATUS: DUMPED IN 0.42s</div></div></div></div>
 <div class="sec" id="download">PAIN EXTERNAL PREMIUM PANEL</div>
@@ -9604,6 +9634,26 @@ async function handle(request, env) {
       // premium: registration only via /register page with Gmail verification
       await log(DB, "REGISTER DENIED", "old direct register endpoint used", ip);
       return json({ ok: false, msg: "please register on the website: open " + url.origin + "/register" });
+    }
+
+    // ---------- PLAN NOTIFY (Weekly / Monthly / Lifetime waitlist) ----------
+    if (path === "/api/notify" && request.method === "POST") {
+      try {
+        let b = {};
+        try { b = await request.json(); } catch (e) { b = {}; }
+        const email = String(b.email || "").trim().toLowerCase();
+        const discord = String(b.discord || "").trim().slice(0, 60);
+        const plan = String(b.plan || "").trim().toLowerCase();
+        if (!email || email.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, msg: "valid email required" });
+        const PLAN_NAMES = { weekly: "Weekly", monthly: "Monthly", lifetime: "Lifetime" };
+        if (!PLAN_NAMES[plan]) return json({ ok: false, msg: "choose a valid plan (weekly, monthly or lifetime)" });
+        if ((await hitCount(DB, "notify", ip)) >= 20) return json({ ok: false, msg: "too many requests — please try again later" });
+        await DB.prepare("CREATE TABLE IF NOT EXISTS notify_emails (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL, discord TEXT DEFAULT '', plan TEXT NOT NULL, ip TEXT, created_at TEXT DEFAULT (datetime('now')), updated_at TEXT, UNIQUE(email, plan))").run();
+        await DB.prepare("INSERT INTO notify_emails (email, discord, plan, ip) VALUES (?,?,?,?) ON CONFLICT(email, plan) DO UPDATE SET discord=excluded.discord, ip=excluded.ip, updated_at=datetime('now')").bind(email, discord, plan, ip || "").run();
+        await hitBump(DB, "notify", ip);
+        await log(DB, "NOTIFY SIGNUP", email + " -> " + plan, ip);
+        return json({ ok: true, msg: "You are on the " + PLAN_NAMES[plan] + " list! We will email you when it opens." });
+      } catch (e) { return json({ ok: false, msg: errMsg(e) }, 500); }
     }
 
     if (path === "/api/login" && request.method === "POST") {

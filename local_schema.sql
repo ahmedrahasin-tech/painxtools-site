@@ -97,5 +97,15 @@ CREATE TABLE IF NOT EXISTS comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT NOT NULL, body TEXT NOT NULL,
   ts TEXT DEFAULT (datetime('now')), likes INTEGER DEFAULT 0
 );
+CREATE TABLE IF NOT EXISTS notify_emails (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  discord TEXT DEFAULT '',
+  plan TEXT NOT NULL,
+  ip TEXT,
+  created_at TEXT DEFAULT (datetime('now')),
+  updated_at TEXT,
+  UNIQUE(email, plan)
+);
 INSERT OR IGNORE INTO settings (name, value) VALUES ('regOpen', '1');
 INSERT OR IGNORE INTO settings (name, value) VALUES ('regDays', '15');
